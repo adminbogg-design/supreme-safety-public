@@ -1,0 +1,46 @@
+{
+    "status":  "public_read_only",
+    "companies":  [
+                      {
+                          "company":  "J2",
+                          "active_drivers":  59,
+                          "vehicles":  41,
+                          "safety_events":  2404
+                      },
+                      {
+                          "company":  "MD",
+                          "active_drivers":  10,
+                          "vehicles":  18,
+                          "safety_events":  1068
+                      },
+                      {
+                          "company":  "KN",
+                          "active_drivers":  27,
+                          "vehicles":  47,
+                          "safety_events":  93
+                      },
+                      {
+                          "company":  "KARIMOV",
+                          "active_drivers":  9,
+                          "vehicles":  17,
+                          "safety_events":  962
+                      },
+                      {
+                          "company":  "CFYR",
+                          "active_drivers":  2,
+                          "vehicles":  3,
+                          "safety_events":  178
+                      }
+                  ],
+    "totals":  {
+                   "active_drivers":  107,
+                   "vehicles":  126,
+                   "safety_events":  4705
+               },
+    "leaderboard":  {
+                        "scoring_active":  false,
+                        "ranked_driver_count":  0,
+                        "message":  "Champions rankings will appear after safety classifications and driving exposure data are verified."
+                    },
+    "safety_notice":  "Safety event counts are not confirmed violations and do not represent driver rankings."
+}

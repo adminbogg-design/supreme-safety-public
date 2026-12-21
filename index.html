@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>SUPREME SAFETY CHAMPIONS | Public Fleet Overview</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e31;--line:#203750;--cyan:#55d9ff;--muted:#91a8c0;--white:#edf7ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#153d5d 0%,#07111f 58%);color:var(--white);font-family:Segoe UI,Arial,sans-serif;min-height:100vh}
+header{padding:30px 6%;border-bottom:1px solid var(--line);background:#07111fcc}
+.brand{font-size:12px;letter-spacing:4px;color:var(--cyan);font-weight:700}
+h1{font-size:clamp(27px,5vw,46px);margin:15px 0 8px;letter-spacing:1px}
+.subtitle{color:var(--muted);font-size:14px}
+main{max-width:1200px;margin:36px auto;padding:0 22px}
+.status{display:flex;align-items:center;gap:10px;color:#9be8c0;font-size:12px;letter-spacing:1px;margin-bottom:24px}
+.dot{width:8px;height:8px;background:#54e6a0;border-radius:50%;box-shadow:0 0 12px #54e6a0}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.card{background:linear-gradient(145deg,#14263b,#0c192a);border:1px solid var(--line);border-radius:15px;padding:23px;box-shadow:0 12px 35px #0003}
+.metric-label{font-size:11px;letter-spacing:1.5px;color:var(--muted)}
+.metric-value{font-size:38px;font-weight:700;margin-top:12px;color:var(--cyan)}
+.section-title{font-size:17px;letter-spacing:1px;margin:38px 0 16px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#0c192a}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{text-align:left;padding:17px 20px;border-bottom:1px solid var(--line)}
+th{font-size:10px;letter-spacing:1.5px;color:var(--muted);background:#13243a}
+td{font-size:14px}
+td:not(:first-child){font-variant-numeric:tabular-nums}
+.notice{margin-top:20px;padding:18px;border:1px solid #705c2b;background:#332b173d;border-radius:12px;color:#e9d7a3;font-size:13px;line-height:1.6}
+.leaderboard{margin-top:20px}
+.leaderboard p{color:var(--muted);font-size:14px;line-height:1.6}
+footer{text-align:center;padding:35px 20px;color:#71869d;font-size:11px}
+.error{color:#ff9d9d}
+@media(max-width:600px){header{padding:24px 20px}main{margin-top:25px}.metric-value{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SUPREME SAFETY CHAMPIONS</div>
+  <h1>FLEET INTELLIGENCE</h1>
+  <div class="subtitle">Company-wide fleet overview ? Public read-only edition</div>
+</header>
+<main>
+  <div class="status"><span class="dot"></span> PUBLIC VIEW ? READ ONLY</div>
+  <section class="metrics">
+    <div class="card"><div class="metric-label">ACTIVE DRIVERS</div><div class="metric-value" id="drivers">--</div></div>
+    <div class="card"><div class="metric-label">FLEET VEHICLES</div><div class="metric-value" id="vehicles">--</div></div>
+    <div class="card"><div class="metric-label">RECORDED SAFETY EVENTS</div><div class="metric-value" id="events">--</div></div>
+  </section>
+  <h2 class="section-title">OPERATING COMPANIES</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>COMPANY</th><th>ACTIVE DRIVERS</th><th>VEHICLES</th><th>SAFETY EVENTS</th></tr></thead>
+      <tbody id="companies"><tr><td colspan="4">Loading fleet overview...</td></tr></tbody>
+    </table>
+  </div>
+  <div class="notice" id="safetyNotice">Safety event totals are not confirmed violations and must not be interpreted as driver rankings.</div>
+  <section class="card leaderboard">
+    <div class="metric-label">SAFETY CHAMPIONS LEADERBOARD</div>
+    <h2 id="leaderboardStatus">Rankings not yet active</h2>
+    <p id="leaderboardMessage">Rankings will be published only when safety classifications and driving exposure data are verified. No artificial scores or rankings are displayed.</p>
+  </section>
+  <p id="loadError" class="error"></p>
+</main>
+<footer>SUPREME SAFETY CHAMPIONS ? Public information portal</footer>
+<script>
+async function loadOverview(){
+  const error=document.getElementById("loadError");
+  try{
+    const response=await fetch("./overview.json",{cache:"no-store"});
+    if(!response.ok) throw new Error("Server returned "+response.status);
+    const data=await response.json();
+    document.getElementById("drivers").textContent=data.totals.active_drivers.toLocaleString();
+    document.getElementById("vehicles").textContent=data.totals.vehicles.toLocaleString();
+    document.getElementById("events").textContent=data.totals.safety_events.toLocaleString();
+    const body=document.getElementById("companies");
+    body.replaceChildren();
+    for(const item of data.companies){
+      const tr=document.createElement("tr");
+      for(const value of [item.company,item.active_drivers,item.vehicles,item.safety_events]){
+        const td=document.createElement("td");
+        td.textContent=typeof value==="number"?value.toLocaleString():value;
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+    document.getElementById("safetyNotice").textContent=data.safety_notice;
+    document.getElementById("leaderboardStatus").textContent=
+      data.leaderboard.scoring_active?"Rankings active":"Rankings not yet active";
+    document.getElementById("leaderboardMessage").textContent=data.leaderboard.message;
+  }catch(e){
+    error.textContent="Fleet overview is temporarily unavailable. Please try again later.";
+    document.getElementById("companies").firstElementChild.firstElementChild.textContent="Unable to load data";
+  }
+}
+loadOverview();
+</script>
+</body>
+</html>
